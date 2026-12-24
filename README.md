@@ -2,7 +2,7 @@
 
 Ce dépôt présente la mise en œuvre et l'optimisation d'un réseau **OSPFv2 multi-aires** sur cinq routeurs **Cisco 3725** (modules `NM-4T` et `GT96100-FE`) sous **GNS3**. Ce projet démontre le raccordement logique d'une aire isolée au backbone via un *Virtual Link* ainsi que la réduction de l'empreinte mémoire (RAM) grâce aux aires spéciales (*Stub*, *Totally Stubby*, *NSSA* et *Totally NSSA*).
 
-![Topologie OSPF](images/topology_ospf.png)
+![Topologie OSPF](images/topology_ospf.jpg)
 
 ## Objectifs du laboratoire
 * Déployer OSPFv2 (processus 10) sur quatre aires (`Area 0`, `Area 1`, `Area 2`, `Area 3`) avec redistribution sélective filtrée par `route-map`.
@@ -40,33 +40,33 @@ router ospf 10
 
 * **Propagation complète des routes inter-aires (`O IA`) et externes (`O E2`) sur R1 et R5 (`show ip route ospf`) :**
 
-![Routes R1 après Virtual Link](images/r1_ospf_routes.png)
-![Routes R5 avant et après Virtual Link](images/r5_ospf_routes.png)
+![Routes R1 après Virtual Link](images/r1_ospf_routes.jpg)
+![Routes R5 avant et après Virtual Link](images/r5_ospf_routes.jpg)
 
 ## 2. Optimisation par Aires Spéciales et Analyse RAM (Tasks 3 à 6)
 
 ### Task 3 : Area 1 en Stub Area (R1 et R2)
 Blocage des annonces externes (LSA Types 4 et 5) dans l'Area 1 (`area 1 stub`). La mémoire RAM sur R1 passe de **19 908 bytes** à **17 100 bytes** :
 
-![RAM R1 avant Stub](images/r1_ram_before_stub.png)
-![RAM R1 après Stub](images/r1_ram_after_stub.png)
+![RAM R1 avant Stub](images/r1_ram_before_stub.jpg)
+![RAM R1 après Stub](images/r1_ram_after_stub.jpg)
 
 ### Task 4 : Area 3 en Totally Stubby Area (R4 et R5)
 Blocage des LSA Types 3, 4 et 5 sur l'ABR R4 (`area 3 stub no-summary`). La mémoire RAM sur R5 chute de **18 248 bytes** à **5 616 bytes** :
 
-![RAM R5 avant Totally Stubby](images/r5_ram_before_totally_stub.png)
-![RAM R5 après Totally Stubby](images/r5_ram_after_totally_stub.png)
+![RAM R5 avant Totally Stubby](images/r5_ram_before_totally_stub.jpg)
+![RAM R5 après Totally Stubby](images/r5_ram_after_totally_stub.jpg)
 
 ### Task 5 : Aires NSSA (Area 1 sans défaut & Area 3 avec défaut)
 Conversion en *Not-So-Stubby Area* (`area X nssa`) permettant la redistribution locale via LSA Type 7, avec injection d'une route par défaut (`default-information-originate`) sur R4 pour l'Area 3 :
 
-![RAM R1 NSSA](images/r1_ram_nssa.png)
-![RAM R5 NSSA](images/r5_ram_nssa.png)
+![RAM R1 NSSA](images/r1_ram_nssa.jpg)
+![RAM R5 NSSA](images/r5_ram_nssa.jpg)
 
 ### Task 6 : Area 1 en Totally NSSA avec coût par défaut à 50 (R2)
 Application de `area 1 nssa no-summary` et `area 1 default-cost 50` sur R2. La mémoire sur R1 descend à **5 616 bytes** et la route par défaut `O*IA 0.0.0.0/0` apparaît avec une métrique totale de **114** (`50 + 64`) :
 
-![RAM et métrique R1 Totally NSSA](images/r1_ram_totally_nssa.png)
+![RAM et métrique R1 Totally NSSA](images/r1_ram_totally_nssa.jpg)
 
 ## Tableau Récapitulatif de l'Occupation Mémoire (RAM)
 
@@ -88,3 +88,4 @@ Application de `area 1 nssa no-summary` et `area 1 default-cost 50` sur R2. La m
 ## Structure du dépôt
 * `configs/` : Fichiers de configuration complets (`R1.cfg` à `R5.cfg`).
 * `images/` : Topologie GNS3 et relevés de tables de routage et mémoire RAM.
+
